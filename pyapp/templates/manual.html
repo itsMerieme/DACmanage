@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DAC Data Entry</title>
+  <style>
+    :root{--navy:#10243e;--navy2:#193b63;--teal:#159d9a;--ink:#172033;--muted:#667085;--line:#e5e9f0;--bg:#f3f6fa}
+    *{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}.shell{display:grid;grid-template-columns:238px minmax(0,1fr);min-height:100vh}
+    aside{background:linear-gradient(180deg,var(--navy),#0b1a2d);color:white;padding:28px 20px}main{padding:26px 32px}.brand{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:750;margin-bottom:38px}.brandmark{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#35b7b2,#4f89ff);display:grid;place-items:center}
+    nav a{display:block;color:#bdcad9;text-decoration:none;padding:12px 14px;border-radius:8px;margin:5px 0;font-weight:600}nav a.active,nav a:hover{background:rgba(255,255,255,.11);color:white}
+    h1{margin:0 0 20px}.card{background:white;border:1px solid var(--line);border-radius:12px;padding:22px}.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}.field input{width:100%;border:1px solid #d7dde7;border-radius:7px;padding:10px 11px}
+    .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}.btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700;text-decoration:none;cursor:pointer}.primary{background:var(--navy2);color:white}.danger{background:#fff;color:#b42318;border:1px solid #e6b8b4}.back{background:white;color:var(--navy2);border:1px solid var(--line)}
+    .error{background:#fff1f0;border:1px solid #e8aaa4;color:#8e251e;padding:12px;border-radius:8px;margin-bottom:16px}.records{margin-top:20px;overflow:auto}.table{width:100%;border-collapse:collapse;font-size:12px;background:white}.table th{text-align:left;padding:10px;background:#f7f9fc;border-bottom:1px solid var(--line)}.table td{padding:9px;border-bottom:1px solid #edf0f4;white-space:nowrap}.table tr:hover td{background:#fafbfc}
+    @media(max-width:900px){.shell{grid-template-columns:76px 1fr}.brand span,nav a span{display:none}.form-grid{grid-template-columns:1fr 1fr}aside{padding:20px 12px}.brand{justify-content:center}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <aside><div class="brand"><div class="brandmark">D</div><span>DAC Center</span></div><nav><a href="/"><span>◫</span> Dashboard</a><a class="active" href="/manual"><span>＋</span> Enter data</a><a href="/export"><span>⇩</span> Export Excel</a></nav></aside>
+  <main>
+    <h1>{{ "Edit DAC" if selected_id else "Add DAC manually" }}</h1>
+    {% if message %}<div class="error">{{ message[1] }}</div>{% endif %}
+    <form class="card" method="post">
+      <input type="hidden" name="_original_id" value="{{ selected_id }}">
+      <div class="form-grid">{% for column in columns %}<div class="field"><label>{{ column }}</label>{% if column == "Responsible" %}<select name="{{ column }}" style="width:100%;border:1px solid #d7dde7;border-radius:7px;padding:10px 11px">{% for responsible in responsible_options %}<option {% if selected.get(column, '') == responsible %}selected{% endif %}>{{ responsible }}</option>{% endfor %}</select>{% elif column == "Status" %}<select name="{{ column }}" style="width:100%;border:1px solid #d7dde7;border-radius:7px;padding:10px 11px">{% for status in ["Pending","Scheduled","Implemented"] %}<option {% if selected.get(column, '') == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select>{% else %}<input name="{{ column }}" value="{{ selected.get(column,'') }}">{% endif %}</div>{% endfor %}</div>
+      <div class="actions">
+        {% if selected_id %}<button class="btn danger" type="submit" name="delete" value="1" onclick="return confirm('Delete this DAC record?')">Delete</button>{% endif %}
+        <a class="btn back" href="/">Cancel</a><button class="btn primary" type="submit">Save record</button>
+      </div>
+    </form>
+    <div class="records"><table class="table"><thead><tr><th>DAC ID</th><th>Family</th><th>Unico</th><th>Release</th><th>Implementation</th><th>Action</th></tr></thead><tbody>{% for record in records %}<tr><td>{{ record['DAC ID'] }}</td><td>{{ record['Fam'] }}</td><td>{{ record['Unico'] }}</td><td>{{ record['System release Date'] }}</td><td>{{ record['Implementation Date'] }}</td><td><a href="/manual?id={{ record['DAC ID']|urlencode }}">Edit</a></td></tr>{% endfor %}</tbody></table></div>
+  </main>
+</div>
+<script>
+  const famInput = document.querySelector('input[name="Fam"]');
+  const projectInput = document.querySelector('input[name="Project"]');
+  const responsibleSelect = document.querySelector('select[name="Responsible"]');
+  if (famInput && projectInput && responsibleSelect) {
+    const updateResponsible = () => {
+      const family = (famInput.value || "").toUpperCase();
+      const project = (projectInput.value || "").toUpperCase();
+      if (family.includes("X74") || project.includes("X74") || family.includes("R8") || project.includes("R8")) responsibleSelect.value = "Youness";
+      else if (family.includes("PPL")) responsibleSelect.value = "Zakaria";
+      else if (family.includes("PDB")) responsibleSelect.value = "Merieme";
+      else if (family.includes("HAB") || family.includes("SMALL")) responsibleSelect.value = "Fadwa";
+      else if (project.includes("K9") || family.includes("K9")) responsibleSelect.value = "Merieme";
+      else responsibleSelect.value = "Youness";
+    };
+    famInput.addEventListener("input", updateResponsible);
+    projectInput.addEventListener("input", updateResponsible);
+  }
+</script>
+</body>
+</html>
