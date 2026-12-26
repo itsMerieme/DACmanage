@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: dacmanage
+    runtime: python
+    buildCommand: pip install -r pyapp/requirements.txt
+    startCommand: waitress-serve --host=0.0.0.0 --port=$PORT pyapp.app:app
+    envVars:
+      - key: DAC_SECRET_KEY
+        generateValue: true
+      - key: DAC_ADMIN_PASSWORD
+        generateValue: true
+      - key: DAC_GUEST_PASSWORD
+        generateValue: true

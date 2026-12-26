@@ -6,7 +6,7 @@ Application Flask de suivi des données DAC : tableaux de bord, statuts de mise 
 
 Installer les dépendances : `pip install -r pyapp/requirements.txt`
 
-Démarrer l’application : `python pyapp/app.py`
+Démarrer l’application localement : `python pyapp/app.py`
 
 L’application est disponible sur http://127.0.0.1:8501.
 
