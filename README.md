@@ -1,12 +1,3 @@
----
-title: DACmanage
-emoji: "\U0001F4CA"
-colorFrom: blue
-colorTo: teal
-sdk: docker
-app_port: 7860
----
-
 # DACmanage
 
 Application Flask de suivi des données DAC : tableaux de bord, statuts de mise en œuvre, import Excel et export des données.
